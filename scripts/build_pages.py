@@ -28,6 +28,7 @@ API_MODULES: tuple[tuple[str, str, str], ...] = (
 GUIDES: tuple[str, ...] = (
     "docs/sphinx/source/guides/getting_started.rst",
     "docs/sphinx/source/guides/development.rst",
+    "docs/sphinx/source/guides/offline_bundles.rst",
 )
 # --- end constants ---
 
@@ -143,7 +144,7 @@ def _copy_branding() -> None:
                 shutil.copy2(src, dest)
 
 
-def _write_index(api_docs: list[str], guide_names: list[str]) -> None:
+def _write_index(api_docs: list[str], config_names: list[str]) -> None:
     lines = [
         TITLE,
         "=" * len(TITLE),
@@ -154,13 +155,13 @@ def _write_index(api_docs: list[str], guide_names: list[str]) -> None:
         f"`Colosseum core documentation hub <{HUB_URL}>`__",
         "",
     ]
-    development = [name for name in guide_names if name.endswith("/development")]
-    learning = [name for name in guide_names if name not in development]
     sections = (
         ("Overview", ["readme"]),
-        ("Guides", learning),
+        ("Getting started", ["guides/getting_started"]),
         ("API reference", api_docs),
-        ("Development", development),
+        ("Config reference", config_names),
+        ("Workflows", ["guides/offline_bundles"]),
+        ("Development", ["guides/development"]),
     )
     for caption, names in sections:
         if names:
@@ -190,7 +191,6 @@ def stage() -> None:
     for stem, module, display in API_MODULES:
         api_docs.append(_write_module_page(stem, module, display))
 
-    guide_names: list[str] = []
     guides_dir = SITE_SOURCE / "guides"
     for rel in GUIDES:
         src = REPO_ROOT / rel
@@ -198,11 +198,12 @@ def stage() -> None:
             raise SystemExit(f"Missing guide: {src}")
         guides_dir.mkdir(parents=True, exist_ok=True)
         name = Path(rel).stem
-        guide_names.append(f"guides/{name}")
         (guides_dir / f"{name}.rst").write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
 
     _write_conf(_read_version())
-    _write_index(api_docs, guide_names)
+    config = REPO_ROOT / "docs" / "sphinx" / "source" / "config_reference.rst"
+    shutil.copyfile(config, SITE_SOURCE / config.name)
+    _write_index(api_docs, [config.stem])
 
 
 def build_html() -> Path:
