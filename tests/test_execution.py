@@ -1,5 +1,8 @@
 import os
 import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -69,6 +72,33 @@ def test_window_controls(tmp_path):
     wait(app, lambda: not window.execution.active)
     assert "window marker" in window.log.toPlainText()
     window.close()
+
+
+def test_skip_targets_the_wait_displayed_when_clicked(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    window = Inspector(tmp_path)
+    worker = window.execution
+    with TemporaryDirectory(dir=tmp_path) as directory:
+        worker.stop_directory = SimpleNamespace(name=directory)
+        worker.change_state("Running")
+        ready = Path(directory) / "wait-first.ready"
+        ready.touch()
+        window.poll()
+        assert window.skip_wait_button.isEnabled()
+        ready.unlink()
+        second = ready.with_name("wait-second.ready")
+        second.touch()
+        window.skip_wait_button.click()
+        assert not second.with_suffix(".skip").exists()
+        window.poll()
+        window.skip_wait_button.click()
+        assert second.with_suffix(".skip").exists()
+        window.poll()
+        assert not window.skip_wait_button.isEnabled()
+        worker.stop_directory = None
+        worker.change_state("Ready")
+    window.close()
+    app.processEvents()
 
 
 def test_suite(tmp_path):
