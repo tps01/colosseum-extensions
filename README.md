@@ -8,14 +8,26 @@ provides the Qt desktop runner and inspector. It is distinct from the
 
 Docs: <https://tps01.github.io/colosseum-extensions/>
 
-Python 3.10+ and `colosseum-core` 0.18.15 or newer (within the 0.18 series).
-Install a release wheel or, for development:
+## Requirements
+
+Python 3.10+ and `colosseum-core` 0.18.15 or newer (within the 0.18 series), in
+the same virtual environment. A display is required for normal use (or
+`QT_QPA_PLATFORM=offscreen` for headless smoke only).
+
+## Install
+
+From a GitHub Release wheel (`<version>` is the version number in the
+filename), or for development:
 
 ```sh
+python -m pip install "./colosseum_extensions-<version>-py3-none-any.whl"
+# or
 python -m pip install -r requirements.txt
 ```
 
-Launch from an environment that already has `colosseum-core`:
+## Launch
+
+From an environment that already has `colosseum-core`:
 
 ```sh
 colosseum --gui
@@ -27,21 +39,25 @@ python -m colosseum_extensions.ui
 Core alone returns an installation diagnostic for `--gui` until this package is
 installed. Qt dependency pins stay in `pyproject.toml` (do not loosen casually).
 
-**Stop** cancels the active run and skips pending suite slots, including scripted
-teardown. A graceful stop saves an Incomplete result. If the runner still has
-not exited after five seconds, the desktop force-stops it and artifacts may be
-partial.
+## Using the window
+
+Pick a test script or suite, choose config and metadata paths as needed, and
+start a run. The window streams the log and links to the output folder under
+`outputs/`. Detailed evidence remains in `execution.sqlite` and the generated
+summaries.
+
+**Stop** cancels the active run with result `INCOMPLETE` and skips pending suite
+slots, including scripted teardown. A graceful stop saves that Incomplete
+result. If the runner still has not exited after five seconds, the desktop
+force-stops it and artifacts may be partial.
 
 ## Offline bundles
 
-Build a platform-specific offline archive (includes core + UI wheels):
-
-```sh
-python scripts/ci/build_offline_wheelhouse.py --also-build ../colosseum-core --archive
-```
-
 Release tags (`v*`) publish sdist/wheel and multi-platform offline houses via
-GitHub Actions. Manual Windows bundles remain available from the Bundle workflow.
+GitHub Actions. Extract the archive for your OS/Python, run `install.bat` /
+`install.sh`, then `start_gui.bat` / `start_gui.sh`. See the
+[offline bundles](https://tps01.github.io/colosseum-extensions/guides/offline_bundles.html)
+guide. Maintainer build commands are in Development on that site.
 
 ## Develop
 

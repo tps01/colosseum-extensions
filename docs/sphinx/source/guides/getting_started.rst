@@ -15,7 +15,8 @@ Requirements
 Install
 -------
 
-From a GitHub Release wheel::
+From a GitHub Release wheel (``<version>`` is the version number in the
+filename)::
 
    python -m pip install "./colosseum_extensions-<version>-py3-none-any.whl"
 
@@ -35,4 +36,17 @@ Any of these work after install::
 Core alone prints an installation diagnostic when ``--gui`` is used without
 ``colosseum-extensions``.
 
-See :doc:`/config_reference` for saved settings and :doc:`offline_bundles` for disconnected installation.
+Using the window
+----------------
+
+Pick a test script or suite, choose config and metadata paths as needed, and
+start a run. The window streams the log and links to the output folder under
+``outputs/``.
+
+**Stop** cancels the active run with result ``INCOMPLETE`` and skips pending
+suite slots, including scripted teardown. A graceful stop saves that Incomplete
+result. If the runner still has not exited after five seconds, the desktop
+force-stops it and artifacts may be partial.
+
+Saved path selections and environment overrides are documented in
+:doc:`/config_reference`. Disconnected installs are in :doc:`offline_bundles`.

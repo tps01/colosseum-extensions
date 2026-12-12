@@ -160,7 +160,7 @@ def _write_index(api_docs: list[str], config_names: list[str]) -> None:
         ("Getting started", ["guides/getting_started"]),
         ("API reference", api_docs),
         ("Config reference", config_names),
-        ("Workflows", ["guides/offline_bundles"]),
+        ("Install", ["guides/offline_bundles"]),
         ("Development", ["guides/development"]),
     )
     for caption, names in sections:

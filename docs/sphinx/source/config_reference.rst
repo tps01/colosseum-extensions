@@ -1,5 +1,5 @@
-Config reference
-================
+Runner settings
+===============
 
 The desktop runner uses per-user settings for selected paths, working directory,
 appearance, and window layout. The working directory resolves relative paths
