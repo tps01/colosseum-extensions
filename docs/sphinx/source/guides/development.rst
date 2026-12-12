@@ -13,6 +13,10 @@ Clone the repository next to ``colosseum-core`` when iterating on both packages.
 On Linux CI and headless hosts, set ``QT_QPA_PLATFORM=offscreen`` and install
 system libraries such as ``libegl1`` / ``libgl1`` when Qt needs them.
 
+Build a platform-specific offline archive (includes core + UI wheels)::
+
+   python scripts/ci/build_offline_wheelhouse.py --also-build ../colosseum-core --archive
+
 Build this documentation site locally (requires pandoc and Sphinx)::
 
    python -m pip install "sphinx>=7.0,<9"

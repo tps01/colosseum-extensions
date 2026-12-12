@@ -315,6 +315,9 @@ class Inspector(QMainWindow):
         self.stop_button.setProperty("danger", True)
         self.stop_button.clicked.connect(self.execution.stop)
         actions.addWidget(self.stop_button)
+        self.skip_wait_button = QPushButton("Skip wait")
+        self.skip_wait_button.clicked.connect(self.execution.skip_wait)
+        actions.addWidget(self.skip_wait_button)
         self.debug = QCheckBox("Debug")
         self.no_sleep = QCheckBox("No sleep")
         self.dry_run = QCheckBox("Dry run")
@@ -376,6 +379,7 @@ class Inspector(QMainWindow):
         self.run_button.setEnabled(not self.execution.active and not problem)
         self.cwd_button.setEnabled(not self.execution.active)
         self.stop_button.setEnabled(self.execution.state in {"Starting", "Running"})
+        self.skip_wait_button.setEnabled(self.execution.poll_wait())
         self.input_line.setEnabled(self.execution.state == "Running")
         self.dry_run.setEnabled(not self.execution.active)
         self.statusBar().showMessage(self.execution.state)
@@ -433,6 +437,7 @@ class Inspector(QMainWindow):
         self.submit("detail", load_run_snapshot, self.selected)
 
     def poll(self):
+        self.skip_wait_button.setEnabled(self.execution.poll_wait())
         pending, self.jobs = self.jobs, []
         for kind, generation, future in pending:
             if not future.done():

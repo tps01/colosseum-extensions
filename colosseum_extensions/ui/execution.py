@@ -59,6 +59,7 @@ class Execution(QObject):
         self.deadline.timeout.connect(self.force_stop)
         self.decoder = codecs.getincrementaldecoder("utf-8")("replace")
         self.stop_directory = None
+        self.active_wait = None
 
     @property
     def active(self):
@@ -78,6 +79,7 @@ class Execution(QObject):
         self.stop_directory = TemporaryDirectory(prefix="colosseum-run-")
         self.stop_marker = Path(self.stop_directory.name) / "stop"
         self.environment.insert("COLOSSEUM_GUI_STOP_FILE", str(self.stop_marker))
+        self.environment.insert("COLOSSEUM_GUI_WAIT_DIR", self.stop_directory.name)
         self.process.setProcessEnvironment(self.environment)
         self.change_state("Starting")
         executable = Path(sys.executable)
@@ -105,6 +107,25 @@ class Execution(QObject):
         if self.state == "Running":
             self.process.write((value + "\n").encode("utf-8"))
 
+    def poll_wait(self):
+        self.active_wait = None
+        if self.state == "Running" and self.stop_directory is not None:
+            directory = Path(self.stop_directory.name)
+            self.active_wait = next(
+                (path for path in directory.glob("wait-*.ready")
+                 if not path.with_suffix(".skip").exists()),
+                None,
+            )
+        return self.active_wait is not None
+
+    def skip_wait(self):
+        ready, self.active_wait = self.active_wait, None
+        if self.state == "Running" and ready is not None and ready.is_file():
+            try:
+                ready.with_suffix(".skip").touch()
+            except OSError as exc:
+                self.output.emit(f"Could not skip wait: {exc}\n")
+
     def stop(self):
         if self.state not in {"Starting", "Running"}:
             return
@@ -127,6 +148,7 @@ class Execution(QObject):
 
     def finished(self, code, status=None):
         self.deadline.stop()
+        self.active_wait = None
         self.read()
         tail = self.decoder.decode(b"", final=True)
         if tail:

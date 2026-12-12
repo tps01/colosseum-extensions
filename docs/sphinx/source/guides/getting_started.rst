@@ -15,7 +15,8 @@ Requirements
 Install
 -------
 
-From a GitHub Release wheel::
+From a GitHub Release wheel (``<version>`` is the version number in the
+filename)::
 
    python -m pip install "./colosseum_extensions-<version>-py3-none-any.whl"
 
@@ -35,18 +36,17 @@ Any of these work after install::
 Core alone prints an installation diagnostic when ``--gui`` is used without
 ``colosseum-extensions``.
 
-The UI remembers selected files, appearance, window layout, and working directory
-in per-user settings. The working directory controls relative paths and output
-history. Nonempty bench config and metadata environment variables take precedence
-over saved selections. No run starts automatically on reopening.
+Using the window
+----------------
 
-Offline bundles
----------------
+Pick a test script or suite, choose config and metadata paths as needed, and
+start a run. The window streams the log and links to the output folder under
+``outputs/``.
 
-Release assets include offline wheelhouses that package ``colosseum-extensions``,
-``colosseum-core``, and third-party wheels (including Qt). Extract the archive
-for your OS/Python, run ``install.bat`` / ``install.sh``, then
-``start_gui.bat`` / ``start_gui.sh``.
+**Stop** cancels the active run with result ``INCOMPLETE`` and skips pending
+suite slots, including scripted teardown. A graceful stop saves that Incomplete
+result. If the runner still has not exited after five seconds, the desktop
+force-stops it and artifacts may be partial.
 
-See the `GitHub repository <https://github.com/tps01/colosseum-extensions>`__ and
-`core hub <https://tps01.github.io/colosseum-core/>`__.
+Saved path selections and environment overrides are documented in
+:doc:`/config_reference`. Disconnected installs are in :doc:`offline_bundles`.
