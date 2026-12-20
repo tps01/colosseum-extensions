@@ -37,7 +37,7 @@ python -m colosseum_extensions.ui
 ```
 
 Core alone returns an installation diagnostic for `--gui` until this package is
-installed. Qt dependency pins stay in `pyproject.toml` (do not loosen casually).
+installed.
 
 ## Using the window
 

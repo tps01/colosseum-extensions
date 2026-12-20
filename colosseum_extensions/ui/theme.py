@@ -1,4 +1,4 @@
-"""Application-owned Qt styling. Vendor code and files remain untouched."""
+"""Application-owned Qt styling."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication

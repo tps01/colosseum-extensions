@@ -1,4 +1,4 @@
-"""Asynchronous CLI process ownership; Qt dependencies are never modified."""
+"""Asynchronous CLI process ownership."""
 import codecs
 import sys
 from dataclasses import dataclass
