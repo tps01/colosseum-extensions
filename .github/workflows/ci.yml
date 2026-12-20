@@ -63,3 +63,38 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Build documentation
         run: python scripts/build_pages.py
+
+  # Install the lowest versions every direct dependency allows (core at its oldest allowed
+  # release) on the minimum Python; the test job above covers the newest allowed versions.
+  lowest:
+    name: pytest at lowest direct dependencies (py3.10)
+    runs-on: ubuntu-24.04
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Resolve the oldest allowed core release
+        id: core
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          uv pip install --system packaging
+          echo "ref=$(python scripts/ci/resolve_core_ref.py --lowest)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: tps01/colosseum-core
+          ref: ${{ steps.core.outputs.ref }}
+          path: core-checkout
+      - name: Install Qt system libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1
+      - name: Install dependency floors, then test tools
+        run: |
+          uv pip install --system --resolution lowest-direct -e . -e ./core-checkout
+          uv pip install --system -e ./core-checkout -r requirements.txt
+          uv pip list --system
+      - name: Test
+        run: python -X faulthandler -m pytest -v -s
