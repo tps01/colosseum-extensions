@@ -175,3 +175,17 @@ def test_recent_rows_reserve_height_for_name_and_timestamp(tmp_path):
     assert len(labels) == 3
     assert all(not label.wordWrap() for label in labels)
     window.close()
+
+
+def test_console_interrupt_exits_the_event_loop():
+    import subprocess
+    import sys
+
+    code = (
+        "import signal, threading\n"
+        "from colosseum_extensions.ui.app import main\n"
+        "threading.Timer(1, lambda: signal.raise_signal(signal.SIGINT)).start()\n"
+        "raise SystemExit(main())\n"
+    )
+    done = subprocess.run([sys.executable, "-c", code], timeout=30, check=False)
+    assert done.returncode == 0

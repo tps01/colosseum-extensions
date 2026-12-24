@@ -1,5 +1,6 @@
 """Desktop execution and artifact inspection."""
 import os
+import signal
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -40,6 +41,7 @@ from .execution import Execution, RunRequest
 from .theme import _GAP, _MARGIN, _STATUS_COLORS, apply_theme
 
 _POLL_MS = 50
+_INTERRUPT_POLL_MS = 200
 _HISTORY_BATCH = 100
 _RECENT_RUN_LIMIT = 20
 _RECENT_ROW_HEIGHT = 52
@@ -627,6 +629,14 @@ class Inspector(QMainWindow):
         elif not QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.selected))):
             self.statusBar().showMessage("Could not open the output folder.")
 
+    def interrupt(self):
+        """Close for a console interrupt: stop an active run gracefully, without a prompt."""
+        if self.execution.active:
+            self.closing = True
+            self.execution.stop()
+        else:
+            self.close()
+
     def closeEvent(self, event):
         if self.execution.active:
             answer = QMessageBox.question(self, "Run active", "Stop the active run and close?",
@@ -664,4 +674,10 @@ def main():
     app.setWindowIcon(QIcon(str(Path(__file__).parent / "assets" / "colosseum-512.png")))
     window = Inspector()
     window.show()
+    signal.signal(signal.SIGINT, lambda *_: window.interrupt())
+    # Qt's event loop never runs Python code, so a console Ctrl+C would stay pending
+    # without a periodic tick that lets the interpreter call the handler.
+    interrupt_tick = QTimer()
+    interrupt_tick.timeout.connect(lambda: None)
+    interrupt_tick.start(_INTERRUPT_POLL_MS)
     return app.exec()
