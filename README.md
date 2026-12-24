@@ -10,7 +10,7 @@ Docs: <https://tps01.github.io/colosseum-extensions/>
 
 ## Requirements
 
-Python 3.10+ and `colosseum-core` 0.18.15 or newer (within the 0.18 series), in
+Python 3.10+ and `colosseum-core` 0.18.15 or newer, in
 the same virtual environment. A display is required for normal use (or
 `QT_QPA_PLATFORM=offscreen` for headless smoke only).
 
